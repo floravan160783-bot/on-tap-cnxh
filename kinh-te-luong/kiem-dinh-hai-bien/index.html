@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102745">
+  <title>50 câu ôn kiểm định hồi quy hai biến</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#1b2940;background:#f3f6fc}
+    *{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #edab2e;outline-offset:2px}
+    .top{background:linear-gradient(115deg,#102745,#204b81);color:#fff;padding:32px 18px 42px}.wrap{max-width:900px;margin:auto}
+    h1{font-size:clamp(1.55rem,4vw,2.5rem);line-height:1.2;margin:8px 0}.top p{max-width:720px;line-height:1.55;margin:8px 0;color:#e7f0ff}
+    .eyebrow{color:#ffcb77!important;font-weight:750;font-size:.82rem;letter-spacing:.09em;text-transform:uppercase}
+    main{max-width:900px;padding:0 18px 40px;margin:-21px auto 0}.card{background:#fff;border:1px solid #dde5f0;border-radius:18px;padding:24px;box-shadow:0 8px 26px #1a3f7211;margin-bottom:15px}
+    .intro{line-height:1.65;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:17px}
+    .primary,.secondary{border:1px solid #245793;border-radius:10px;padding:12px 16px;font-weight:720}.primary{background:#225da4;color:#fff}.secondary{background:#fff;color:#215188}.primary:hover{background:#174b8d}.secondary:hover{background:#f1f6fd}
+    .small{color:#58677d;font-size:.93rem}.stats{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 13px;color:#4e6078;font-size:.91rem}
+    .progress{height:9px;border-radius:30px;background:#e8eff9;overflow:hidden;margin:0 0 18px}.progress div{height:100%;background:#408bd2;transition:width .2s}
+    .label{color:#245da4;font-weight:760;font-size:.89rem}.question{font-size:1.25rem;line-height:1.48;margin:10px 0 20px;white-space:pre-line}
+    .answers{display:grid;gap:10px}.answer{border:1.5px solid #c8d5e4;background:#fff;border-radius:12px;padding:13px 15px;text-align:left;line-height:1.5;white-space:pre-line;color:#1d304a}
+    .answer:hover:not(:disabled){background:#eef6ff;border-color:#4380b7}.answer:disabled{cursor:default}.answer.correct{background:#eaf8ed;border-color:#35a15a;color:#15542c}.answer.wrong{background:#fdf0ef;border-color:#d65d57;color:#8b2823}
+    .feedback{border-radius:12px;margin-top:18px;padding:15px 18px;line-height:1.55;background:#eff5fc}.feedback.good{background:#eaf8ed}.feedback.bad{background:#fff2eb}.feedback strong{display:block;margin-bottom:5px}
+    .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .chip{border:1px solid #b8cae1;border-radius:999px;padding:9px 13px;background:#fff;color:#1a4b7a}.chip.active{background:#214f87;color:#fff;border-color:#214f87}
+    .review{margin:12px 0;padding:14px 16px;border-left:4px solid #e09a3d;background:#faf7f0;border-radius:6px;line-height:1.5}.review p{margin:6px 0}
+    .hidden{display:none!important}footer{max-width:900px;margin:0 auto;padding:0 18px 28px;color:#64748a;font-size:.84rem;line-height:1.6}
+    @media(max-width:600px){.card{padding:18px}.top{padding-top:23px}.question{font-size:1.12rem}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="wrap"><p class="eyebrow">Kinh tế lượng · Chương 3</p><h1>50 câu luyện kiểm định hồi quy hai biến</h1><p>Chỉ học nhận dạng, giả thuyết, công thức, miền bác bỏ và cách đọc kết quả. Chưa có bài thay số hay tính toán.</p></div></header>
+  <main>
+    <section class="card" id="home">
+      <p class="intro"><strong>Chọn một bộ để bắt đầu.</strong> Làm xong mỗi câu sẽ hiện đáp án cùng lý do. Có thể làm lại toàn bộ, luyện riêng từng chủ đề hoặc làm lại các câu sai. Mỗi lượt làm, thứ tự câu và đáp án được xáo trộn.</p>
+      <div class="grid"><button class="primary" id="all">Bắt đầu 50 câu</button><button class="secondary" id="redo" disabled>Làm lại các câu sai</button></div>
+      <p class="small" id="history">Điểm các lượt làm được lưu trên thiết bị này.</p>
+      <div class="chips" id="topicButtons"></div>
+    </section>
+    <section class="card hidden" id="play" aria-live="polite">
+      <div class="stats"><span id="position"></span><span id="score"></span><span id="topic"></span></div>
+      <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+      <div class="label">CHỌN MỘT ĐÁP ÁN</div><h2 class="question" id="prompt"></h2>
+      <div class="answers" id="answers"></div>
+      <div id="feedback" class="feedback hidden" role="status"></div>
+      <div class="actions"><button class="primary hidden" id="next">Câu tiếp theo</button><button class="secondary" id="leave">Về trang chọn bài</button></div>
+    </section>
+    <section class="card hidden" id="finish">
+      <div class="label">HOÀN THÀNH LƯỢT LUYỆN</div><h2 id="result"></h2><p id="breakdown"></p>
+      <div class="actions"><button class="primary" id="restart">Làm lại 50 câu</button><button class="secondary" id="wrongOnly">Luyện câu vừa sai</button><button class="secondary" id="back">Chọn chủ đề</button></div>
+      <h3 id="reviewTitle">Các câu cần xem lại</h3><div id="review"></div>
+    </section>
+  </main>
+  <footer>Quy ước: hồi quy hai biến Y = β₁ + β₂X + U có n quan sát và có hệ số tự do. α là mức ý nghĩa; tₐ;ν, Fₐ và χ²ₐ;ν được hiểu là mốc có diện tích α ở bên phải. EViews thường in p-value hai phía tại hàng hệ số. Nguồn biên soạn: mục 3.8–3.10 của bài giảng Kinh tế lượng (15111) do người học cung cấp.</footer>
+  <script>
+  'use strict';
+  // Mỗi câu gồm đúng bốn lựa chọn và một lời giải độc lập.
+  const bank = [
+    {group:'Nền tảng',q:'Trong mô hình hồi quy hai biến Y = β₁ + β₂X + U, có bao nhiêu biến giải thích?',a:['Một biến: X','Hai biến: X và U','Hai biến: β₁ và β₂','Ba biến: Y, X và U'],ok:0,why:'“Hai biến” chỉ Y và X; X là một biến giải thích. β₁ và β₂ là hai hệ số cần ước lượng.'},
+    {group:'Nền tảng',q:'Trong hồi quy hai biến có hệ số tự do và n quan sát, bậc tự do của phần dư khi kiểm định hệ số là bao nhiêu?',a:['n − 2','n − 1','n','2n'],ok:0,why:'Ta ước lượng hai hệ số β₁, β₂, nên còn n − 2 bậc tự do.'},
+    {group:'Nền tảng',q:'Muốn kiểm định X có liên hệ tuyến tính với Y trong mô hình hồi quy đơn, thường xét hệ số nào?',a:['β₂','β₁','σ²','R² hiệu chỉnh'],ok:0,why:'β₂ là hệ số góc gắn với X. β₂ = 0 nghĩa là đường hồi quy tổng thể không đổi theo X.'},
+    {group:'Nền tảng',q:'Giả thiết đối H₁: β₂ ≠ 0 dẫn đến loại kiểm định nào?',a:['Hai phía','Phía trái','Phía phải','Không cần kiểm định'],ok:0,why:'Dấu ≠ cho phép β₂ lớn hơn hoặc nhỏ hơn 0, nên xét cả hai phía.'},
+    {group:'Nền tảng',q:'H₁: β₂ > b₀ xác định miền bác bỏ nằm ở đâu?',a:['Phía phải','Phía trái','Cả hai phía','Ở giữa phân phối'],ok:0,why:'H₁ mang dấu >; thống kê t đủ lớn theo hướng dương mới bác bỏ H₀.'},
+    {group:'Nền tảng',q:'H₁: β₂ < b₀ xác định miền bác bỏ nằm ở đâu?',a:['Phía trái','Phía phải','Cả hai phía','Không phụ thuộc H₁'],ok:0,why:'H₁ mang dấu <; thống kê t đủ âm mới bác bỏ H₀.'},
+    {group:'Nền tảng',q:'Kết luận nào đúng nếu kết quả là “không bác bỏ H₀”?',a:['Chưa đủ bằng chứng để bác bỏ H₀ ở mức α đã chọn','Đã chứng minh H₀ hoàn toàn đúng','H₁ chắc chắn sai','Sai số ngẫu nhiên bằng 0'],ok:0,why:'Không bác bỏ H₀ không phải chứng minh H₀ đúng; đó là giới hạn của dữ liệu và mức ý nghĩa.'},
+    {group:'Nền tảng',q:'Mức ý nghĩa α = 5% mô tả điều gì trong kiểm định?',a:['Ngưỡng kiểm soát xác suất sai lầm loại I theo quy tắc kiểm định','Xác suất H₀ đúng bằng 5%','Xác suất H₁ đúng bằng 95%','Hệ số góc bắt buộc dương 5%'],ok:0,why:'Sai lầm loại I là bác bỏ H₀ khi H₀ đúng; α được chọn trước khi kết luận.'},
+
+    {group:'Khoảng tin cậy',q:'Khoảng tin cậy hai phía mức 1 − α cho hệ số βⱼ trong hồi quy hai biến có dạng nào?',a:['β̂ⱼ ± t_{α/2;n−2} × SE(β̂ⱼ)','β̂ⱼ ± t_{α;n} × RSS','β̂ⱼ ± F_{α;1,n−2} × SE(β̂ⱼ)','β̂ⱼ ± χ²_{α;n−2} × RSS'],ok:0,why:'Hai phía chia α thành hai đuôi α/2; dùng sai số chuẩn đúng hệ số và n − 2 bậc tự do.'},
+    {group:'Khoảng tin cậy',q:'Muốn lập khoảng tin cậy 95% hai phía cho β₂, tra bảng t với diện tích đuôi phải nào?',a:['0,025','0,05','0,95','0,975'],ok:0,why:'α = 0,05; mỗi đuôi chiếm α/2 = 0,025.'},
+    {group:'Khoảng tin cậy',q:'Trong khoảng tin cậy của β₂, SE(β̂₂) lấy từ đâu trong bảng EViews?',a:['Cột Std. Error ở hàng X','Cột Std. Error ở hàng C','S.E. of regression','S.D. dependent var'],ok:0,why:'β₂ gắn với X, nên lấy sai số chuẩn ở cùng hàng X.'},
+    {group:'Khoảng tin cậy',q:'Kiểm định H₀: β₂ = b₀, H₁: β₂ ≠ b₀ bằng khoảng tin cậy hai phía: khi nào bác bỏ H₀?',a:['Khi b₀ nằm ngoài khoảng tin cậy mức 1 − α','Khi β̂₂ nằm trong khoảng tin cậy','Khi b₀ nằm trong khoảng tin cậy','Khi R² lớn hơn 0'],ok:0,why:'Khoảng tin cậy chứa các giá trị giả thuyết chưa bị bác bỏ bởi kiểm định hai phía ở cùng mức α.'},
+    {group:'Khoảng tin cậy',q:'Khoảng tin cậy 95% của β₂ chứa 0. Kết luận nào phù hợp với kiểm định hai phía H₀: β₂ = 0 ở mức 5%?',a:['Không bác bỏ H₀','Bác bỏ H₀','Chắc chắn β₂ bằng 0','Chắc chắn β₂ dương'],ok:0,why:'0 còn là một giá trị tương thích với khoảng tin cậy; chưa đủ bằng chứng β₂ khác 0.'},
+    {group:'Khoảng tin cậy',q:'Khoảng tin cậy 95% của β₂ nằm hoàn toàn bên trên 0. Nhận định nào đúng?',a:['Bác bỏ H₀: β₂ = 0 trong kiểm định hai phía ở mức 5%','Không bác bỏ H₀: β₂ = 0','Chỉ có thể kiểm định F','Phải đổi sang n − 1 bậc tự do'],ok:0,why:'Cả khoảng dương nghĩa là 0 nằm ngoài khoảng; kiểm định hai phía ở 5% bác bỏ H₀.'},
+    {group:'Khoảng tin cậy',q:'Muốn lập khoảng tin cậy cho mức thay đổi trung bình của Y khi X tăng c > 0 đơn vị, dùng kết quả nào?',a:['Nhân cả hai cận của khoảng tin cậy β₂ với c','Nhân riêng β̂₁ với c','Chia cả hai cận cho c','Lấy khoảng tin cậy của β₁'],ok:0,why:'Mức thay đổi là cβ₂. Khi c dương, nhân cả hai cận với c và giữ thứ tự.'},
+    {group:'Khoảng tin cậy',q:'Muốn kiểm định β₂ có thể bằng b₀ hay không bằng phương pháp khoảng tin cậy trong mục 3.9.2, dạng nào được áp dụng trực tiếp?',a:['Kiểm định hai phía β₂ = b₀ so với β₂ ≠ b₀','Mọi kiểm định một phía bằng cùng khoảng hai phía','Chỉ kiểm định phương sai sai số','Chỉ kiểm định R² = 0'],ok:0,why:'Mục 3.9.2 trình bày khoảng tin cậy cho kiểm định hai phía; kiểm định một phía trong giáo trình thường dùng phương pháp kiểm định ý nghĩa.'},
+    {group:'Khoảng tin cậy',q:'Dùng khoảng tin cậy 90% hai phía để kiểm định H₀: β₂ = 0 tương ứng mức ý nghĩa nào?',a:['10%','5%','90%','1%'],ok:0,why:'Độ tin cậy = 1 − α; 90% tương ứng α = 10%.'},
+
+    {group:'Kiểm định t',q:'Thống kê kiểm định H₀: β₂ = b₀ trong hồi quy hai biến là gì?',a:['t = (β̂₂ − b₀) / SE(β̂₂)','t = (β̂₁ − b₀) / SE(β̂₂)','t = RSS / b₀','t = R² / (1 − R²)'],ok:0,why:'Lấy ước lượng trừ giá trị giả thuyết rồi chia sai số chuẩn của đúng ước lượng đó.'},
+    {group:'Kiểm định t',q:'Muốn kiểm định H₀: β₁ = a₀, mẫu số của thống kê t là gì?',a:['SE(β̂₁)','SE(β̂₂)','RSS','TSS'],ok:0,why:'Kiểm định hệ số tự do thì dùng sai số chuẩn ở hàng C.'},
+    {group:'Kiểm định t',q:'Giả thuyết H₁: β₂ ≠ b₀: miền bác bỏ theo t phải viết thế nào?',a:['|t_tính| > t_{α/2;n−2}','t_tính > t_{α;n−2}','t_tính < −t_{α;n−2}','|t_tính| < t_{α/2;n−2}'],ok:0,why:'Hai phía: bác bỏ khi thống kê ở một trong hai đuôi, tức trị tuyệt đối vượt mốc α/2.'},
+    {group:'Kiểm định t',q:'Giả thuyết H₁: β₂ > b₀: điều kiện bác bỏ H₀ là gì?',a:['t_tính > t_{α;n−2}','t_tính < −t_{α;n−2}','|t_tính| > t_{α/2;n−2}','t_tính = 0'],ok:0,why:'Phía phải so với mốc dương có diện tích α bên phải.'},
+    {group:'Kiểm định t',q:'Giả thuyết H₁: β₂ < b₀: điều kiện bác bỏ H₀ là gì?',a:['t_tính < −t_{α;n−2}','t_tính > t_{α;n−2}','|t_tính| < t_{α/2;n−2}','t_tính > 0'],ok:0,why:'Phía trái dùng mốc âm đối xứng với mốc dương tra bảng t.'},
+    {group:'Kiểm định t',q:'Tại sao bảng t thường chỉ in mốc dương mà kiểm định phía trái lại dùng mốc âm?',a:['Phân phối t đối xứng quanh 0','Bậc tự do phía trái âm','Sai số chuẩn âm','Mức ý nghĩa phải âm'],ok:0,why:'Nếu mốc phía phải là +c thì mốc đối xứng phía trái là −c.'},
+    {group:'Kiểm định t',q:'H₀: β₂ ≤ b₀; H₁: β₂ > b₀. Khi tính t ở ranh giới, tử số là gì?',a:['β̂₂ − b₀','b₀ − β̂₂','β̂₁ − b₀','β̂₂ + b₀'],ok:0,why:'Dùng giá trị biên β₂ = b₀ để lập t = (β̂₂ − b₀)/SE(β̂₂).'},
+    {group:'Kiểm định t',q:'Muốn kiểm định “mức tăng của Y khi X tăng c > 0 đơn vị có vượt m không?”, giả thuyết đối theo β₂ là gì?',a:['H₁: β₂ > m/c','H₁: β₂ > cm','H₁: β₁ > m/c','H₁: β₂ ≠ 0'],ok:0,why:'Mức thay đổi trung bình của Y là cβ₂; cβ₂ > m tương đương β₂ > m/c.'},
+    {group:'Kiểm định t',q:'Nếu thống kê t_tính âm, ta có được phép tự động chọn kiểm định phía trái không?',a:['Không; chiều kiểm định do H₁ và câu hỏi quyết định trước','Có; t âm luôn bắt buộc kiểm định trái','Có; khi α = 5%','Không; t âm thì không thể kiểm định'],ok:0,why:'Chọn một phía/hai phía theo giả thuyết đối trước khi xem dấu của t_tính.'},
+
+    {group:'p-value',q:'Quy tắc dùng p-value để bác bỏ H₀ tại mức ý nghĩa α là gì?',a:['p-value < α thì bác bỏ H₀','p-value > α thì bác bỏ H₀','p-value = β̂₂ thì bác bỏ H₀','p-value < R² thì bác bỏ H₀'],ok:0,why:'p-value càng nhỏ thì dữ liệu càng ít phù hợp với H₀ theo phép kiểm định đang dùng.'},
+    {group:'p-value',q:'Cột Prob. tại hàng X của EViews thông thường kiểm định giả thuyết nào?',a:['H₀: β₂ = 0 với H₁: β₂ ≠ 0','H₀: β₁ = 0','H₀: β₂ = 1','H₀: R² = 0 và β₁ = 0'],ok:0,why:'Prob. hàng X đi với t-Statistic hàng X và mặc định xét hệ số β₂ bằng 0 theo kiểm định hai phía.'},
+    {group:'p-value',q:'Muốn kiểm định H₀: β₂ = 0,5, có thể lấy ngay Prob. hàng X của EViews để kết luận không?',a:['Không; Prob. đó mặc định xét β₂ = 0, phải tính lại t tại 0,5','Có; mọi mốc b₀ đều dùng chung Prob.','Có nếu hệ số tự do khác 0','Không vì EViews không hiển thị Std. Error'],ok:0,why:'Giá trị giả thuyết đổi từ 0 sang 0,5 thì thống kê t và p-value cũng đổi.'},
+    {group:'p-value',q:'EViews ghi Prob. = 0,0000 với bốn chữ số sau dấu phẩy. Hiểu thế nào?',a:['p-value rất nhỏ và được làm tròn, không nhất thiết bằng 0 tuyệt đối','Xác suất β₂ = 0 bằng 0 tuyệt đối','Sai số chuẩn bằng 0','Mô hình giải thích đúng 100%'],ok:0,why:'Đây là số hiển thị sau làm tròn; so với α thích hợp, không diễn giải là xác suất giả thuyết đúng.'},
+    {group:'p-value',q:'Prob(F-statistic) ở cuối bảng hồi quy đơn khác Prob. hàng C ở điểm nào?',a:['Prob(F) xét kiểm định chung của mô hình, Prob. hàng C xét β₁ = 0','Cả hai đều xét β₁ = 0','Cả hai đều là R²','Prob(F) chỉ dùng cho phương sai σ²'],ok:0,why:'Không nhầm p-value của kiểm định F ở cuối bảng với p-value của hệ số tự do C.'},
+    {group:'p-value',q:'Với kiểm định một phía H₁: β₂ > 0, khi nào có thể lấy một nửa p-value hai phía EViews in sẵn?',a:['Khi kiểm định đúng mốc 0 và t hàng X dương, theo phân phối t đối xứng','Luôn luôn, bất kể dấu t và mốc giả thuyết','Chỉ khi t hàng X âm','Khi β₁ bằng 0'],ok:0,why:'Nếu t dương đúng chiều H₁ và cùng mốc 0, p một phía phải bằng nửa p hai phía; nếu ngược chiều thì không.'},
+    {group:'p-value',q:'Một p-value lớn hơn α cho phép kết luận nào?',a:['Chưa đủ bằng chứng bác bỏ H₀ theo phép kiểm định đó','H₀ được chứng minh đúng','H₁ chắc chắn sai','Hệ số ước lượng bằng 0'],ok:0,why:'Không bác bỏ H₀ không phải là chứng minh tham số bằng giá trị trong H₀.'},
+    {group:'p-value',q:'Muốn dùng p-value để xét H₁: β₂ < b₀, p-value cần tương ứng với kiểu kiểm định nào?',a:['Kiểm định phía trái với đúng giá trị biên b₀','Kiểm định hai phía mặc định ở mốc 0 bất kỳ','Kiểm định F chung của mô hình','Kiểm định hệ số tự do C'],ok:0,why:'p-value phải khớp cả tham số, mốc giả thuyết và hướng của H₁.'},
+    {group:'p-value',q:'Đối tượng của p-value là gì?',a:['Xác suất đuôi của thống kê kiểm định khi giả thuyết không ở ranh giới đúng','Xác suất H₀ đúng sau khi quan sát mẫu','Xác suất β̂₂ bằng β₂','Tỷ lệ biến thiên Y được X giải thích'],ok:0,why:'p-value là xác suất về độ cực đoan của dữ liệu nếu H₀ đúng; nó không phải xác suất H₀ đúng.'},
+
+    {group:'Kiểm định χ²',q:'Trong hồi quy đơn, kiểm định χ² ở mục 3.9.4 dùng cho tham số nào?',a:['Phương sai sai số ngẫu nhiên σ²','Hệ số góc β₂','Hệ số tự do β₁','Hệ số xác định R²'],ok:0,why:'Mục 3.9.4 kiểm định giả thuyết về phương sai của sai số ngẫu nhiên.'},
+    {group:'Kiểm định χ²',q:'Thống kê kiểm định H₀: σ² = σ₀² trong hồi quy hai biến có C là gì?',a:['χ²_tính = RSS/σ₀²','χ²_tính = β̂₂/SE(β̂₂)','χ²_tính = RSS/TSS','χ²_tính = ESS/RSS'],ok:0,why:'Vì σ̂² = RSS/(n−2), nên (n−2)σ̂²/σ₀² = RSS/σ₀².'},
+    {group:'Kiểm định χ²',q:'Thống kê χ² dùng để kiểm định σ² có bao nhiêu bậc tự do trong mô hình Y = β₁ + β₂X + U?',a:['n − 2','n − 1','n','2'],ok:0,why:'Mô hình ước lượng hai hệ số β₁ và β₂ nên RSS có n − 2 bậc tự do.'},
+    {group:'Kiểm định χ²',q:'Ước lượng không chệch của phương sai sai số ngẫu nhiên trong hồi quy hai biến có C là gì?',a:['σ̂² = RSS/(n − 2)','σ̂² = RSS/n','σ̂² = ESS/(n − 2)','σ̂² = R²/(n − 2)'],ok:0,why:'RSS chia cho số bậc tự do phần dư là n − 2.'},
+    {group:'Kiểm định χ²',q:'Với H₁: σ² > σ₀², thống kê χ²_tính đủ lớn dẫn tới quyết định nào?',a:['Bác bỏ H₀ ở phía phải','Bác bỏ H₀ ở phía trái','Không thể dùng χ²','Luôn không bác bỏ H₀'],ok:0,why:'Phương sai lớn làm RSS/σ₀² có xu hướng lớn; miền bác bỏ ở đuôi phải.'},
+    {group:'Kiểm định χ²',q:'Với H₁: σ² < σ₀², miền bác bỏ của kiểm định χ² nằm ở đâu?',a:['Phía trái với các giá trị χ²_tính nhỏ','Phía phải với các giá trị χ²_tính lớn','Đều dùng |χ²_tính|','Ở t = 0'],ok:0,why:'Phương sai nhỏ hơn giá trị giả thuyết dẫn tới RSS/σ₀² nhỏ.'},
+    {group:'Kiểm định χ²',q:'H₁: σ² ≠ σ₀² cần kiểu miền bác bỏ nào?',a:['Hai đuôi của phân phối χ²','Chỉ đuôi phải','Chỉ đuôi trái','Hai mốc t đối xứng ±t'],ok:0,why:'χ² không đối xứng; kiểm định hai phía dùng cả mốc đuôi trái và đuôi phải, không dùng dấu ± như t.'},
+
+    {group:'Kiểm định F',q:'Kiểm định F về sự phù hợp của mô hình hồi quy đơn có C dùng giả thiết không nào?',a:['H₀: β₂ = 0','H₀: β₁ = 0','H₀: σ² = 0','H₀: β₁ = β₂'],ok:0,why:'Trong hồi quy đơn, kiểm định chung xét biến giải thích X có hệ số góc bằng 0 hay không.'},
+    {group:'Kiểm định F',q:'Công thức F kiểm định sự phù hợp của hồi quy đơn có C là gì?',a:['F = (ESS/1) / (RSS/(n − 2))','F = (RSS/1) / (ESS/(n − 2))','F = β̂₁/SE(β̂₁)','F = RSS/σ₀²'],ok:0,why:'Một hệ số góc tạo 1 bậc tự do tử số; phần dư có n − 2 bậc tự do mẫu số.'},
+    {group:'Kiểm định F',q:'Viết F theo R² trong hồi quy hai biến có C thì biểu thức nào đúng?',a:['F = R²(n − 2)/(1 − R²)','F = R²(n − 1)','F = (1 − R²)/R²','F = RSS/σ₀²'],ok:0,why:'Từ F = (ESS/1)/(RSS/(n−2)) và R² = ESS/TSS, 1−R² = RSS/TSS.'},
+    {group:'Kiểm định F',q:'Bậc tự do của F kiểm định sự phù hợp hồi quy đơn Y theo X có C là gì?',a:['(1, n − 2)','(2, n − 2)','(1, n − 1)','(n − 2, 1)'],ok:0,why:'Tử số ứng với một biến giải thích X; mẫu số ứng với phần dư n − 2.'},
+    {group:'Kiểm định F',q:'Trong hồi quy đơn có C, F kiểm định sự phù hợp và t hai phía kiểm định β₂ = 0 có quan hệ nào?',a:['F_tính = (t_tính của β₂ = 0)²','F_tính = t_tính','F_tính = 1/t_tính','Không có liên hệ'],ok:0,why:'Chỉ trong trường hợp một hệ số góc với cùng giả thiết, F = t²; F không giữ được dấu của hệ số.'},
+    {group:'Kiểm định F',q:'Có thể dùng F-statistic chung in cuối bảng hồi quy đơn để kiểm định riêng β₁ = 0 không?',a:['Không; F chung xét β₂ = 0 trong hồi quy đơn','Có; F chung luôn xét hệ số tự do','Có; vì mọi hệ số đều chung một F','Chỉ khi β̂₂ dương'],ok:0,why:'Muốn kiểm định hệ số tự do, xem hàng C hoặc lập thống kê t của β₁.'},
+    {group:'Kiểm định F',q:'Nếu F_tính > F_{α;1,n−2}, kết luận phù hợp nhất là gì?',a:['Bác bỏ H₀: β₂ = 0; mô hình có ý nghĩa theo kiểm định F','Chứng minh β₁ = 0','Chứng minh X gây ra Y','Bác bỏ H₀: σ² = 0'],ok:0,why:'Kiểm định F chung của hồi quy đơn xét đóng góp tuyến tính của X, không tự chứng minh quan hệ nhân quả.'},
+    {group:'Kiểm định F',q:'Muốn kiểm định β₂ = b₀ với b₀ khác 0, có thể lấy nguyên Prob(F-statistic) chung ở cuối bảng không?',a:['Không; F chung mặc định xét β₂ = 0, cần kiểm định tại b₀','Có; cùng một p-value cho mọi b₀','Có nếu n > 10','Có vì F luôn có một bậc tự do tử số'],ok:0,why:'Mốc giả thuyết khác 0 đòi hỏi lập thống kê riêng, thường dùng t = (β̂₂−b₀)/SE(β̂₂).'}
+  ];
+
+  const $=id=>document.getElementById(id), keys=['A','B','C','D'];
+  const topics=['Nền tảng','Khoảng tin cậy','Kiểm định t','p-value','Kiểm định χ²','Kiểm định F'];
+  const wrongKey='ktl-two-variable-wrong-v1',historyKey='ktl-two-variable-history-v1';
+  let session=null;
+  function shuffle(items){const x=[...items];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+  function stored(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}}
+  function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+  function panels(which){for(const id of ['home','play','finish'])$(id).classList.toggle('hidden',id!==which);scrollTo({top:0,behavior:'instant'})}
+  function home(){const wrong=stored(wrongKey,[]);$('redo').disabled=!wrong.length;$('redo').textContent=wrong.length?`Làm lại ${wrong.length} câu sai`:'Làm lại các câu sai';const h=stored(historyKey,[]);$('history').textContent=h.length?`Lần gần nhất: ${h[0].correct}/${h[0].total} câu đúng. Bạn đã luyện ${h.length} lượt trên thiết bị này.`:'Điểm các lượt làm được lưu trên thiết bị này.';panels('home')}
+  function start(ids,label){const valid=ids.filter(i=>Number.isInteger(i)&&i>=0&&i<bank.length);if(!valid.length){home();return}session={order:shuffle(valid),at:0,correct:0,wrong:[],label,locked:false};panels('play');render()}
+  function render(){const s=session,i=s.order[s.at],q=bank[i];s.locked=false;$('position').textContent=`Câu ${s.at+1}/${s.order.length}`;$('score').textContent=`Đúng ${s.correct}`;$('topic').textContent=q.group;$('bar').style.width=`${100*s.at/s.order.length}%`;$('prompt').textContent=q.q;$('feedback').className='feedback hidden';$('feedback').textContent='';$('next').classList.add('hidden');$('answers').replaceChildren();
+    const shuffled=shuffle(q.a.map((value,index)=>({value,index})));for(let j=0;j<4;j++){const choice=shuffled[j],b=document.createElement('button');b.type='button';b.className='answer';b.textContent=`${keys[j]}. ${choice.value}`;b.addEventListener('click',()=>answer(i,choice.index,b));$('answers').append(b)} }
+  function answer(i,pick,clicked){const s=session;if(!s||s.locked)return;s.locked=true;const q=bank[i],right=pick===q.ok;if(right)s.correct++;else s.wrong.push(i);for(const b of $('answers').children){b.disabled=true;const value=b.textContent.slice(3);if(value===q.a[q.ok])b.classList.add('correct');else if(b===clicked)b.classList.add('wrong')}$('score').textContent=`Đúng ${s.correct}`;$('bar').style.width=`${100*(s.at+1)/s.order.length}%`;$('feedback').className=`feedback ${right?'good':'bad'}`;$('feedback').replaceChildren();const strong=document.createElement('strong');strong.textContent=right?'Đúng rồi.':`Chưa đúng. Đáp án: ${q.a[q.ok]}`;const detail=document.createElement('span');detail.textContent=q.why;$('feedback').append(strong,detail);$('next').textContent=s.at+1===s.order.length?'Xem kết quả':'Câu tiếp theo';$('next').classList.remove('hidden')}
+  function end(){const s=session;save(wrongKey,s.wrong);const h=stored(historyKey,[]);h.unshift({correct:s.correct,total:s.order.length,date:new Date().toISOString(),label:s.label});save(historyKey,h.slice(0,30));$('result').textContent=`Bạn đúng ${s.correct}/${s.order.length} câu`;$('breakdown').textContent=s.wrong.length?`Có ${s.wrong.length} câu cần ôn lại. Xem giải thích bên dưới hoặc bấm “Luyện câu vừa sai”.`:'Bạn đã trả lời đúng tất cả câu trong lượt này.';$('wrongOnly').disabled=!s.wrong.length;$('reviewTitle').classList.toggle('hidden',!s.wrong.length);$('review').replaceChildren();for(const i of s.wrong){const q=bank[i],div=document.createElement('div');div.className='review';const a=document.createElement('strong');a.textContent=`${q.group} · ${q.q}`;const b=document.createElement('p');b.textContent=`Đáp án: ${q.a[q.ok]}`;const c=document.createElement('p');c.textContent=q.why;div.append(a,b,c);$('review').append(div)}panels('finish')}
+  $('all').onclick=()=>start(bank.map((_,i)=>i),'Tất cả');$('redo').onclick=()=>start(stored(wrongKey,[]),'Câu sai lần trước');$('next').onclick=()=>{if(!session?.locked)return;if(session.at+1<session.order.length){session.at++;render()}else end()};$('leave').onclick=home;$('restart').onclick=()=>start(bank.map((_,i)=>i),'Tất cả');$('wrongOnly').onclick=()=>start(session.wrong,'Câu sai lượt này');$('back').onclick=home;
+  document.addEventListener('keydown',e=>{if($('play').classList.contains('hidden')||!session)return;if(['1','2','3','4'].includes(e.key)&&!session.locked)$('answers').children[Number(e.key)-1].click();else if(e.key==='Enter'&&session.locked)$('next').click()});
+  for(const group of topics){const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=`${group} (${bank.filter(q=>q.group===group).length})`;b.onclick=()=>start(bank.flatMap((q,i)=>q.group===group?[i]:[]),group);$('topicButtons').append(b)}
+  if(bank.length!==50)throw new Error(`Cần kiểm tra ngân hàng câu hỏi: ${bank.length}`);
+  home();
+  </script>
+</body>
+</html>
